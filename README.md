@@ -2,7 +2,7 @@
 
 An independent Azure capstone built in **UK South** for a simulated retailer. The scenario: Finance needs controlled access to invoice files, a vendor occasionally needs temporary read-only access, and operations needs a way to see failed storage requests.
 
-[Full case study (PDF)](ShopSmart-Capstone.pdf) · [19 redacted evidence screenshots (ZIP)](ShopSmart-Evidence.zip) · [Example KQL alert query](storage-403-alert.kql)
+[Full case study (PDF)](ShopSmart-Capstone.pdf) · [Deployment walkthrough and screenshots](#deployment-evidence) · [Example KQL alert query](storage-403-alert.kql)
 
 ## Architecture
 
@@ -38,9 +38,126 @@ The lab exercised a service endpoint with selected-network access and configured
 
 The lab query used `summarize FailedRequests = count()` with a threshold of **table rows > 0**. That aggregation can return one row even with zero matching failures. The [example query](storage-403-alert.kql) filters out the zero-count row so the measurement matches the intent. This is a recommended refinement, not a deployed or tested change.
 
-![Log Analytics query results showing a 403 AuthorizationFailure](Observed-storage-403.png)
+See the [diagnostics screenshots](#diagnostics-and-the-observed-403) for the captured failure.
 
-More evidence: [Lifecycle rules](Lifecycle-rules.png) · [Private endpoint DNS configuration](Private-Endpoint-DNS.png)
+## Deployment evidence
+
+All 19 screenshots are included below in build order. Open a stage to see its supporting screenshots.
+
+### Resource inventory
+
+![Azure resource inventory](screenshots/01-resource-inventory.png)
+
+*Figure 01. Azure resource inventory.*
+
+### Identity and Finance access
+
+<details>
+<summary>View 3 screenshots</summary>
+
+![Finance security group creation](screenshots/02-entra-group-creation.png)
+
+*Figure 02. Finance security group creation.*
+
+![Finance security group in Entra ID](screenshots/03-entra-group-overview.png)
+
+*Figure 03. Finance security group in Entra ID.*
+
+![Finance group assigned Storage Blob Data Contributor](screenshots/04-finance-storage-rbac.png)
+
+*Figure 04. Finance group assigned Storage Blob Data Contributor.*
+
+</details>
+
+### Vendor sharing and SAS validation
+
+<details>
+<summary>View 2 screenshots</summary>
+
+![Read-only vendor stored access policy](screenshots/05-vendor-read-policy.png)
+
+*Figure 05. Read-only vendor stored access policy.*
+
+![Demo invoice opened with SAS, with the URL removed](screenshots/06-sas-invoice-validation.png)
+
+*Figure 06. Demo invoice opened with SAS, with the URL removed.*
+
+</details>
+
+### Lifecycle management
+
+![Blob lifecycle tiering and deletion rules](screenshots/07-lifecycle-rules.png)
+
+*Figure 07. Blob lifecycle tiering and deletion rules.*
+
+### Virtual networking and private access
+
+<details>
+<summary>View 5 screenshots</summary>
+
+![UK South virtual network and application subnet](screenshots/08-vnet-and-subnet.png)
+
+*Figure 08. UK South virtual network and application subnet.*
+
+![Storage service endpoint and selected-network access](screenshots/09-service-endpoint.png)
+
+*Figure 09. Storage service endpoint and selected-network access.*
+
+![Approved blob private endpoint](screenshots/10-blob-private-endpoint.png)
+
+*Figure 10. Approved blob private endpoint.*
+
+![Private DNS A record](screenshots/11-private-dns-record.png)
+
+*Figure 11. Private DNS A record.*
+
+![Private endpoint DNS configuration](screenshots/12-private-endpoint-dns.png)
+
+*Figure 12. Private endpoint DNS configuration.*
+
+</details>
+
+### Diagnostics and the observed 403
+
+<details>
+<summary>View 3 screenshots</summary>
+
+![Log Analytics workspace overview](screenshots/13-log-analytics-workspace.png)
+
+*Figure 13. Log Analytics workspace overview.*
+
+![Blob diagnostic routing to Log Analytics](screenshots/14-blob-diagnostics.png)
+
+*Figure 14. Blob diagnostic routing to Log Analytics.*
+
+![Observed ListBlobs 403 AuthorizationFailure](screenshots/15-observed-storage-403.png)
+
+*Figure 15. Observed ListBlobs 403 AuthorizationFailure.*
+
+</details>
+
+### Alert and email action group
+
+<details>
+<summary>View 4 screenshots</summary>
+
+![Original 403 alert query setup](screenshots/16-alert-query.png)
+
+*Figure 16. Original 403 alert query setup.*
+
+![Enabled 403 log-search rule](screenshots/17-alert-enabled.png)
+
+*Figure 17. Enabled 403 log-search rule.*
+
+![Alert condition and query overview](screenshots/18-alert-configuration.png)
+
+*Figure 18. Alert condition and query overview.*
+
+![Warning alert and email action group](screenshots/19-alert-action-group.png)
+
+*Figure 19. Warning alert and email action group.*
+
+</details>
 
 ## What I would validate next
 
