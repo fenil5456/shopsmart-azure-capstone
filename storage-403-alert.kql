@@ -1,0 +1,7 @@
+// Proposed query for an Azure Monitor log-search rule using "Table rows > 0".
+// Run against the workspace receiving the storage account's blob diagnostics.
+StorageBlobLogs
+| where TimeGenerated >= ago(5m)
+| where tostring(StatusCode) == "403"
+| summarize FailedRequests = count()
+| where FailedRequests > 0
